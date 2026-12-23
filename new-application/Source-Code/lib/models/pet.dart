@@ -1,13 +1,39 @@
-/// Pet species/category.
+﻿import 'package:flutter/foundation.dart';
+
 enum PetSpecies { dog, cat }
 
-/// Pet size classification.
+extension PetSpeciesX on PetSpecies {
+  String get label => this == PetSpecies.dog ? 'Dog' : 'Cat';
+  String get emoji => this == PetSpecies.dog ? '🐶' : '🐱';
+  static PetSpecies fromName(String value) =>
+      PetSpecies.values.firstWhere((e) => e.name == value, orElse: () => PetSpecies.dog);
+}
+
 enum PetSize { small, medium, large }
 
-/// Adoption availability status.
+extension PetSizeX on PetSize {
+  String get label => switch (this) {
+        PetSize.small => 'Small',
+        PetSize.medium => 'Medium',
+        PetSize.large => 'Large',
+      };
+  static PetSize fromName(String value) =>
+      PetSize.values.firstWhere((e) => e.name == value, orElse: () => PetSize.medium);
+}
+
 enum PetStatus { available, pending, adopted }
 
-/// A rescued pet available through local animal shelters.
+extension PetStatusX on PetStatus {
+  String get label => switch (this) {
+        PetStatus.available => 'Available',
+        PetStatus.pending => 'Pending',
+        PetStatus.adopted => 'Adopted',
+      };
+  static PetStatus fromName(String value) =>
+      PetStatus.values.firstWhere((e) => e.name == value, orElse: () => PetStatus.available);
+}
+
+@immutable
 class Pet {
   const Pet({
     required this.id,
@@ -47,4 +73,26 @@ class Pet {
     final months = ageMonths % 12;
     return months == 0 ? '$years yr' : '$years yr $months mo';
   }
+
+  String get imageUrl => 'https://placedog.net/600/600?id=$imageSeed';
+  String get imageUrlCat => 'https://cataas.com/cat?width=600&height=600&seed=$imageSeed';
+  String get photoUrl => species == PetSpecies.dog ? imageUrl : imageUrlCat;
+
+  Pet copyWith({PetStatus? status, bool? isFeatured}) => Pet(
+        id: id,
+        name: name,
+        species: species,
+        breed: breed,
+        ageMonths: ageMonths,
+        gender: gender,
+        size: size,
+        shelterName: shelterName,
+        location: location,
+        description: description,
+        healthNotes: healthNotes,
+        imageSeed: imageSeed,
+        status: status ?? this.status,
+        isFeatured: isFeatured ?? this.isFeatured,
+      );
 }
+

@@ -1,23 +1,7 @@
-/// Preserved dog names data from the original Dog Names page (20 names).
+﻿/// Preserved Dog Names data (also used by the existing top-level Dog Names page).
 const List<String> dogNames = <String>[
-  'Buddy',
-  'Bella',
-  'Charlie',
-  'Luna',
-  'Max',
-  'Daisy',
-  'Rocky',
-  'Milo',
-  'Sadie',
-  'Cooper',
-  'Bailey',
-  'Lucy',
-  'Teddy',
-  'Zoe',
-  'Duke',
-  'Lola',
-  'Bear',
-  'Molly',
-  'Jack',
-  'Ruby',
+  'Buddy', 'Bella', 'Charlie', 'Max', 'Lucy',
+  'Cooper', 'Daisy', 'Rocky', 'Luna', 'Bailey',
+  'Sadie', 'Toby', 'Molly', 'Duke', 'Rosie',
+  'Bear', 'Lola', 'Jack', 'Ruby', 'Leo',
 ];

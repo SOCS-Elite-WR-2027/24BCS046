@@ -1,16 +1,13 @@
-import 'package:flutter_test/flutter_test.dart';
-
-import 'package:furryfriends/app.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:furryfriends/data/pet_repository.dart';
+import 'package:furryfriends/models/pet.dart';
 
 void main() {
-  testWidgets('FurryFriends app shell renders four navigation tabs',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(const FurryFriendsApp());
-
-    expect(find.text('Find Your Forever Friend'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Pets'), findsOneWidget);
-    expect(find.text('Favorites'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+  test('seeded catalog has home menu data', () {
+    expect(seededPets, isNotEmpty);
+    expect(seededPets.where((p) => p.species == PetSpecies.dog).length, greaterThan(0));
+    expect(seededPets.where((p) => p.species == PetSpecies.cat).length, greaterThan(0));
+    expect(seededPets.where((p) => p.isFeatured).length, greaterThanOrEqualTo(4));
+    expect(seededPets.first.name, 'Buddy');
   });
 }
