@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/pet.dart';
 import 'pet_avatar.dart';
@@ -24,7 +24,7 @@ class PetCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Stack(fit: StackFit.expand, children: [
-              Hero(tag: 'pet-${pet.id}', child: PetAvatar(pet: pet)),
+              PetAvatar(pet: pet),
               Positioned(top: 8, left: 8, child: _Badge(text: pet.status.label, color: canAdopt ? scheme.primaryContainer : scheme.surfaceContainerHighest, fg: canAdopt ? scheme.onPrimaryContainer : scheme.onSurfaceVariant)),
               Positioned(top: 4, right: 4, child: IconButton.filledTonal(onPressed: onFavorite, icon: Icon(favorite ? Icons.favorite : Icons.favorite_border, color: favorite ? scheme.error : null))),
             ]),
