@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 import '../models/adopter.dart';
 import '../models/adoption_request.dart';
@@ -68,6 +68,13 @@ class AppState extends ChangeNotifier {
     } else {
       _favoritePetIds.add(petId);
     }
+    await _store.saveFavorites(_favoritePetIds);
+    notifyListeners();
+  }
+
+  Future<void> clearFavorites() async {
+    if (_favoritePetIds.isEmpty) return;
+    _favoritePetIds.clear();
     await _store.saveFavorites(_favoritePetIds);
     notifyListeners();
   }

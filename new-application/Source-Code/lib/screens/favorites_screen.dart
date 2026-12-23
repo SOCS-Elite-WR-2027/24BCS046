@@ -1,4 +1,4 @@
-﻿import "package:flutter/material.dart";
+import "package:flutter/material.dart";
 
 import "../app.dart";
 import "../models/pet.dart";
@@ -19,9 +19,31 @@ class FavoritesScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
-        Text('Favorites', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        Text('Pets you saved for later.', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Favorites', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text(
+                    favs.isEmpty
+                        ? 'Pets you saved for later.'
+                        : '${favs.length} ${favs.length == 1 ? 'pet' : 'pets'} saved for later.',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            if (favs.isNotEmpty)
+              TextButton.icon(
+                onPressed: () => state.clearFavorites(),
+                icon: const Icon(Icons.delete_sweep_outlined),
+                label: const Text('Clear all'),
+              ),
+          ],
+        ),
         const SizedBox(height: 16),
         if (favs.isEmpty)
           Card(child: Padding(padding: const EdgeInsets.all(32), child: Column(children: [
