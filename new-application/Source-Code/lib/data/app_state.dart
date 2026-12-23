@@ -52,6 +52,23 @@ class AppState extends ChangeNotifier {
     _statusOverrides
       ..clear()
       ..addAll(await _store.loadStatusOverrides());
+    if (_favoritePetIds.isEmpty && _requests.isEmpty && _adopter.fullName.isEmpty) {
+      _favoritePetIds.addAll(<String>['p1', 'p2']);
+      _requests = <AdoptionRequest>[
+        AdoptionRequest(
+          id: 'r_seed_1',
+          petId: 'p7',
+          petName: 'Rocky',
+          adopterName: 'Aarav Kumar',
+          adopterEmail: 'aarav@example.com',
+          adopterPhone: '9876543210',
+          message: 'We have a safe fenced yard and would love to adopt Rocky.',
+          createdAtIso: DateTime.now().subtract(const Duration(days: 1)).toIso8601String(),
+          status: RequestStatus.pending,
+        ),
+      ];
+      _statusOverrides['p7'] = PetStatus.pending;
+    }
     _loaded = true;
     notifyListeners();
   }
