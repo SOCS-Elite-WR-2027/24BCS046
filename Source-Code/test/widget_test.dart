@@ -41,8 +41,14 @@ void main() {
     await tester.tap(find.text('Continue as Guest'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Find your new best friend'), findsOneWidget);
-    expect(find.text('Milo'), findsOneWidget);
+    expect(find.text('Welcome, Guest Adopter!'), findsOneWidget);
+    expect(find.text('Featured Pets'), findsOneWidget);
+    expect(find.text('Recently Added'), findsOneWidget);
+    expect(find.text('Dogs'), findsOneWidget);
+    expect(find.text('Cats'), findsOneWidget);
+    expect(find.text('Rabbits'), findsOneWidget);
+    expect(find.text('Birds'), findsOneWidget);
+    expect(find.text('Milo'), findsAtLeastNWidgets(1));
   });
 
   testWidgets('Skip on Onboarding persists completion and opens Login', (
@@ -112,7 +118,7 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Create Account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Find your new best friend'), findsOneWidget);
+    expect(find.text('Welcome, Asha Rao!'), findsOneWidget);
     final currentUser = await services.authRepository.getCurrentUser();
     expect(currentUser?.email, 'asha@example.com');
   });
@@ -185,6 +191,18 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Welcome, Demo Adopter!'), findsOneWidget);
+
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
     expect(find.text('Find your new best friend'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo Adopter'), findsOneWidget);
+
+    await tester.tap(find.text('Sign Out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome Back'), findsOneWidget);
   });
 }

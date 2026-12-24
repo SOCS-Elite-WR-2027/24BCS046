@@ -1,9 +1,14 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../models/pet_model.dart';
+import '../providers/pet_provider.dart';
+import '../providers/user_provider.dart';
 import '../utils/responsive.dart';
 import 'discover_pets_screen.dart';
 import 'favorites_screen.dart';
-import 'shelters_screen.dart';
+import 'home_screen.dart';
+import 'profile_screen.dart';
 
 /// Top-level responsive navigation shell for Android and Chrome Web.
 class HomeShellScreen extends StatefulWidget {
@@ -16,17 +21,16 @@ class HomeShellScreen extends StatefulWidget {
 class _HomeShellScreenState extends State<HomeShellScreen> {
   int _selectedIndex = 0;
 
-  static const List<Widget> _pages = [
-    DiscoverPetsScreen(),
-    FavoritesScreen(),
-    SheltersScreen(),
-  ];
-
   static const List<NavigationDestination> _destinations = [
     NavigationDestination(
-      icon: Icon(Icons.pets_outlined),
-      selectedIcon: Icon(Icons.pets),
-      label: 'Adopt',
+      icon: Icon(Icons.home_outlined),
+      selectedIcon: Icon(Icons.home),
+      label: 'Home',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.explore_outlined),
+      selectedIcon: Icon(Icons.explore),
+      label: 'Explore',
     ),
     NavigationDestination(
       icon: Icon(Icons.favorite_outline),
@@ -34,15 +38,45 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
       label: 'Favorites',
     ),
     NavigationDestination(
-      icon: Icon(Icons.home_work_outlined),
-      selectedIcon: Icon(Icons.home_work),
-      label: 'Shelters',
+      icon: Icon(Icons.person_outline),
+      selectedIcon: Icon(Icons.person),
+      label: 'Profile',
     ),
   ];
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<UserProvider>().loadUser();
+      }
+    });
+  }
+
+  void _openExploreWithCategory(PetSpecies species) {
+    context.read<PetProvider>().setSpeciesFilter(species);
+    setState(() => _selectedIndex = 1);
+  }
+
+  void _openExploreAll() {
+    context.read<PetProvider>().setSpeciesFilter(null);
+    setState(() => _selectedIndex = 1);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isMobile = Responsive.isMobile(context);
+
+    final pages = [
+      HomeScreen(
+        onSelectCategory: _openExploreWithCategory,
+        onExploreAll: _openExploreAll,
+      ),
+      const DiscoverPetsScreen(),
+      const FavoritesScreen(),
+      const ProfileScreen(),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -58,7 +92,7 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
         ),
       ),
       body: isMobile
-          ? _pages[_selectedIndex]
+          ? pages[_selectedIndex]
           : Row(
               children: [
                 NavigationRail(
@@ -78,7 +112,7 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
                       .toList(),
                 ),
                 const VerticalDivider(width: 1),
-                Expanded(child: _pages[_selectedIndex]),
+                Expanded(child: pages[_selectedIndex]),
               ],
             ),
       bottomNavigationBar: isMobile

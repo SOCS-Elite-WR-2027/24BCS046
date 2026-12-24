@@ -38,6 +38,12 @@ class PetProvider extends ChangeNotifier {
   List<PetModel> get favoritePets =>
       _pets.where((pet) => _favoriteIds.contains(pet.id)).toList();
 
+  List<PetModel> get featuredPets =>
+      _pets.where((pet) => pet.isFeatured).toList();
+
+  List<PetModel> get recentlyAddedPets =>
+      _pets.where((pet) => pet.isRecentlyAdded).toList();
+
   bool isFavorite(String petId) => _favoriteIds.contains(petId);
 
   Future<void> loadInitialData() async {

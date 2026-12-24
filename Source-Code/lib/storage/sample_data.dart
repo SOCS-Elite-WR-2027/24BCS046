@@ -44,6 +44,8 @@ abstract final class SampleData {
       isNeutered: true,
       status: AdoptionStatus.available,
       tags: ['Friendly', 'House-trained', 'Vaccinated'],
+      isFeatured: true,
+      isRecentlyAdded: true,
     ),
     PetModel(
       id: 'pet_2',
@@ -62,6 +64,8 @@ abstract final class SampleData {
       isNeutered: true,
       status: AdoptionStatus.available,
       tags: ['Calm', 'Indoor', 'Vaccinated'],
+      isFeatured: true,
+      isRecentlyAdded: false,
     ),
     PetModel(
       id: 'pet_3',
@@ -80,6 +84,8 @@ abstract final class SampleData {
       isNeutered: false,
       status: AdoptionStatus.available,
       tags: ['Playful', 'Active', 'Vaccinated'],
+      isFeatured: false,
+      isRecentlyAdded: true,
     ),
     PetModel(
       id: 'pet_4',
@@ -98,6 +104,28 @@ abstract final class SampleData {
       isNeutered: true,
       status: AdoptionStatus.available,
       tags: ['Gentle', 'Quiet'],
+      isFeatured: true,
+      isRecentlyAdded: false,
+    ),
+    PetModel(
+      id: 'pet_5',
+      name: 'Kiwi',
+      species: PetSpecies.bird,
+      breed: 'Budgerigar',
+      ageLabel: '6 mos',
+      gender: 'Male',
+      size: 'Small',
+      shelterId: 'shelter_1',
+      shelterName: 'Paws & Haven Rescue',
+      location: 'Bengaluru',
+      description:
+          'Cheerful and curious budgie who loves whistling to soft music.',
+      isVaccinated: false,
+      isNeutered: false,
+      status: AdoptionStatus.available,
+      tags: ['Social', 'Cheerful'],
+      isFeatured: false,
+      isRecentlyAdded: true,
     ),
   ];
 }

@@ -23,6 +23,8 @@ class PetModel {
     required this.status,
     this.imageUrl = '',
     this.tags = const [],
+    this.isFeatured = false,
+    this.isRecentlyAdded = false,
   });
 
   final String id;
@@ -41,6 +43,8 @@ class PetModel {
   final AdoptionStatus status;
   final String imageUrl;
   final List<String> tags;
+  final bool isFeatured;
+  final bool isRecentlyAdded;
 
   factory PetModel.fromJson(Map<String, dynamic> json) {
     return PetModel(
@@ -66,6 +70,8 @@ class PetModel {
       ),
       imageUrl: json['imageUrl'] as String? ?? '',
       tags: List<String>.from(json['tags'] as List? ?? const []),
+      isFeatured: json['isFeatured'] as bool? ?? false,
+      isRecentlyAdded: json['isRecentlyAdded'] as bool? ?? false,
     );
   }
 
@@ -87,6 +93,8 @@ class PetModel {
       'status': status.name,
       'imageUrl': imageUrl,
       'tags': tags,
+      'isFeatured': isFeatured,
+      'isRecentlyAdded': isRecentlyAdded,
     };
   }
 }
