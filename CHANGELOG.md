@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4726658] - 2026-12-24 22:52:44 IST
+
+- **Progression**: `8720f9e` --> `1c0da26` --> `4726658`
+- **Old Commit Hash**: `442c210`
+- **New Commit Hash**: `4726658`
+- **Timestamp (IST)**: `2026-12-24 22:52:44 IST`
+- **Commit Message**: `feat(onboarding): add splash, onboarding, and login screens`
+
+### Progression Summary
+Added the animated SplashScreen displaying the FurryFriends Adopt logo and "Find Your Forever Friend" tagline.
+Implemented the 3-page OnboardingScreen (Discover Pets, Meet Your Match, Adopt with Love) with Skip, Next, Get Started, and animated page indicators.
+Added OnboardingRepository backed by LocalStorageService to persist onboarding completion locally without Firebase.
+Built the responsive LoginScreen with local sign-in and guest access, wired routes in main.dart, and verified with flutter analyze and flutter test.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__22-09-51.log (577 bytes) remains the newest log on disk from the earlier Flutter PATH setup in VS Code.
+No new keylogger entries were recorded during this session's onboarding and login implementation.
+All 10 created and modified Dart files in Source-Code/ were authored and verified via flutter analyze and widget tests in the agent session.
+
+---
+
 ## [8720f9e] - 2026-12-24 22:40:26 IST
 
 - **Progression**: `0bc95d4` --> `8720f9e`
