@@ -17,4 +17,24 @@ abstract final class Validators {
     }
     return null;
   }
+
+  static String? password(String? value, {int minLength = 6}) {
+    if (value == null || value.isEmpty) {
+      return 'Password is required.';
+    }
+    if (value.length < minLength) {
+      return 'Password must be at least $minLength characters.';
+    }
+    return null;
+  }
+
+  static String? confirmPassword(String? value, String expectedPassword) {
+    if (value == null || value.isEmpty) {
+      return 'Please confirm your password.';
+    }
+    if (value != expectedPassword) {
+      return 'Passwords do not match.';
+    }
+    return null;
+  }
 }

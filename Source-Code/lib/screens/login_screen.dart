@@ -4,11 +4,13 @@ import '../constants/app_routes.dart';
 import '../constants/app_spacing.dart';
 import '../models/user_model.dart';
 import '../repositories/auth_repository.dart';
+import '../utils/app_error.dart';
 import '../utils/validators.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_logo.dart';
+import '../widgets/auth_message_banner.dart';
 
-/// Local sign-in screen (no Firebase yet; persists user locally).
+/// Local demo sign-in screen (no Firebase yet; persists user locally).
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
@@ -27,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -37,32 +40,43 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _signIn() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    await _saveAndNavigate(
-      UserModel(
-        id: 'local_user_1',
-        name: _emailController.text.trim().split('@').first,
-        email: _emailController.text.trim(),
-        role: UserRole.adopter,
-      ),
-    );
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await widget.authRepository.loginWithEmailPassword(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, AppRoutes.home);
+    } on AppError catch (e) {
+      setState(() => _errorMessage = e.message);
+    } catch (_) {
+      setState(() {
+        _errorMessage = 'Unable to sign in right now. Please try again.';
+      });
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   Future<void> _continueAsGuest() async {
-    await _saveAndNavigate(
-      const UserModel(
-        id: 'guest_user',
-        name: 'Guest Adopter',
-        email: 'guest@furryfriends.local',
-        role: UserRole.adopter,
-      ),
-    );
-  }
-
-  Future<void> _saveAndNavigate(UserModel user) async {
-    if (_isLoading) return;
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
-      await widget.authRepository.saveCurrentUser(user);
+      await widget.authRepository.saveCurrentUser(
+        const UserModel(
+          id: 'guest_user',
+          name: 'Guest Adopter',
+          email: 'guest@furryfriends.local',
+          role: UserRole.adopter,
+        ),
+      );
       if (!mounted) return;
       Navigator.pushReplacementNamed(context, AppRoutes.home);
     } finally {
@@ -98,10 +112,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         Text(
-                          'Sign in locally to browse adoptable pets and save favorites.',
+                          'Sign in to continue your pet adoption journey.',
                           style: textTheme.bodyMedium,
                           textAlign: TextAlign.center,
                         ),
+                        if (_errorMessage != null) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          AuthMessageBanner(message: _errorMessage!),
+                        ],
                         const SizedBox(height: AppSpacing.lg),
                         TextFormField(
                           controller: _emailController,
@@ -109,6 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           validator: Validators.email,
                           decoration: const InputDecoration(
                             labelText: 'Email',
+                            hintText: 'demo@furryfriends.local',
                             prefixIcon: Icon(Icons.email_outlined),
                           ),
                         ),
@@ -116,10 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextFormField(
                           controller: _passwordController,
                           obscureText: _obscurePassword,
-                          validator: (v) => Validators.requiredField(
-                            v,
-                            fieldName: 'Password',
-                          ),
+                          validator: (v) => Validators.password(v),
                           decoration: InputDecoration(
                             labelText: 'Password',
                             prefixIcon: const Icon(Icons.lock_outline),
@@ -140,7 +156,19 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: _isLoading
+                                ? null
+                                : () => Navigator.pushNamed(
+                                      context,
+                                      AppRoutes.forgotPassword,
+                                    ),
+                            child: const Text('Forgot Password?'),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
                         AppButton(
                           label: 'Sign In',
                           isLoading: _isLoading,
@@ -154,9 +182,29 @@ class _LoginScreenState extends State<LoginScreen> {
                           expand: true,
                           onPressed: _isLoading ? null : _continueAsGuest,
                         ),
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.md),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              "Don't have an account?",
+                              style: textTheme.bodyMedium,
+                            ),
+                            TextButton(
+                              onPressed: _isLoading
+                                  ? null
+                                  : () => Navigator.pushReplacementNamed(
+                                        context,
+                                        AppRoutes.register,
+                                      ),
+                              child: const Text('Register'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
-                          'Offline local mode • No cloud account required yet',
+                          'Demo: demo@furryfriends.local / password123',
                           style: textTheme.bodyMedium?.copyWith(
                             color: AppColors.textMuted,
                             fontSize: 12,

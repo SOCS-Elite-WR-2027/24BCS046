@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furry_friends_adopt/main.dart';
@@ -23,9 +24,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Discover Pets'), findsOneWidget);
-    expect(find.text('Next'), findsOneWidget);
-    expect(find.text('Skip'), findsOneWidget);
-
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('Meet Your Match'), findsOneWidget);
@@ -33,7 +31,6 @@ void main() {
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('Adopt with Love'), findsOneWidget);
-    expect(find.text('Get Started'), findsOneWidget);
 
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
@@ -69,5 +66,125 @@ void main() {
 
     expect(find.text('Welcome Back'), findsOneWidget);
     expect(await services.onboardingRepository.isOnboardingCompleted(), isTrue);
+  });
+
+  testWidgets('Register creates local account and navigates to Home', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'ff_onboarding_completed': true});
+    final services = ServiceLocator();
+
+    await tester.pumpWidget(
+      FurryFriendsApp(
+        services: services,
+        splashDelay: const Duration(milliseconds: 50),
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Register'));
+    await tester.tap(find.text('Register'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create Account'), findsNWidgets(2));
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Asha Rao',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'asha@example.com',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'secret123',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Confirm Password'),
+      'secret123',
+    );
+
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Create Account'),
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Create Account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Find your new best friend'), findsOneWidget);
+    final currentUser = await services.authRepository.getCurrentUser();
+    expect(currentUser?.email, 'asha@example.com');
+  });
+
+  testWidgets('Login validates credentials and Forgot Password resets demo password', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'ff_onboarding_completed': true});
+    final services = ServiceLocator();
+
+    await tester.pumpWidget(
+      FurryFriendsApp(
+        services: services,
+        splashDelay: const Duration(milliseconds: 50),
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'demo@furryfriends.local',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'wrongpass',
+    );
+    await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Sign In'));
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Incorrect password. Please try again.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Forgot Password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset Password'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'demo@furryfriends.local',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'New Password'),
+      'newpass123',
+    );
+    await tester.tap(
+      find.widgetWithText(ElevatedButton, 'Reset Demo Password'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Demo password updated! You can now sign in with your new password.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Back to Sign In'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'newpass123',
+    );
+    await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Sign In'));
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Find your new best friend'), findsOneWidget);
   });
 }

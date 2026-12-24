@@ -5,10 +5,12 @@ import 'constants/app_theme.dart';
 import 'models/pet_model.dart';
 import 'providers/pet_provider.dart';
 import 'providers/shelter_provider.dart';
+import 'screens/forgot_password_screen.dart';
 import 'screens/home_shell_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/pet_detail_screen.dart';
+import 'screens/register_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/service_locator.dart';
 
@@ -58,6 +60,20 @@ class FurryFriendsApp extends StatelessWidget {
             case AppRoutes.login:
               return MaterialPageRoute<void>(
                 builder: (_) => LoginScreen(
+                  authRepository: services.authRepository,
+                ),
+                settings: settings,
+              );
+            case AppRoutes.register:
+              return MaterialPageRoute<void>(
+                builder: (_) => RegisterScreen(
+                  authRepository: services.authRepository,
+                ),
+                settings: settings,
+              );
+            case AppRoutes.forgotPassword:
+              return MaterialPageRoute<void>(
+                builder: (_) => ForgotPasswordScreen(
                   authRepository: services.authRepository,
                 ),
                 settings: settings,
