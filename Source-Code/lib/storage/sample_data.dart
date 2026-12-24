@@ -46,6 +46,7 @@ abstract final class SampleData {
       tags: ['Friendly', 'House-trained', 'Vaccinated'],
       isFeatured: true,
       isRecentlyAdded: true,
+      createdAtIso: '2026-12-22T10:00:00Z',
     ),
     PetModel(
       id: 'pet_2',
@@ -66,6 +67,7 @@ abstract final class SampleData {
       tags: ['Calm', 'Indoor', 'Vaccinated'],
       isFeatured: true,
       isRecentlyAdded: false,
+      createdAtIso: '2026-12-18T10:00:00Z',
     ),
     PetModel(
       id: 'pet_3',
@@ -86,6 +88,7 @@ abstract final class SampleData {
       tags: ['Playful', 'Active', 'Vaccinated'],
       isFeatured: false,
       isRecentlyAdded: true,
+      createdAtIso: '2026-12-23T10:00:00Z',
     ),
     PetModel(
       id: 'pet_4',
@@ -106,6 +109,7 @@ abstract final class SampleData {
       tags: ['Gentle', 'Quiet'],
       isFeatured: true,
       isRecentlyAdded: false,
+      createdAtIso: '2026-12-15T10:00:00Z',
     ),
     PetModel(
       id: 'pet_5',
@@ -126,6 +130,7 @@ abstract final class SampleData {
       tags: ['Social', 'Cheerful'],
       isFeatured: false,
       isRecentlyAdded: true,
+      createdAtIso: '2026-12-24T10:00:00Z',
     ),
   ];
 }

@@ -25,6 +25,7 @@ class PetModel {
     this.tags = const [],
     this.isFeatured = false,
     this.isRecentlyAdded = false,
+    this.createdAtIso = '',
   });
 
   final String id;
@@ -45,6 +46,7 @@ class PetModel {
   final List<String> tags;
   final bool isFeatured;
   final bool isRecentlyAdded;
+  final String createdAtIso;
 
   factory PetModel.fromJson(Map<String, dynamic> json) {
     return PetModel(
@@ -72,6 +74,7 @@ class PetModel {
       tags: List<String>.from(json['tags'] as List? ?? const []),
       isFeatured: json['isFeatured'] as bool? ?? false,
       isRecentlyAdded: json['isRecentlyAdded'] as bool? ?? false,
+      createdAtIso: json['createdAtIso'] as String? ?? '',
     );
   }
 
@@ -95,6 +98,7 @@ class PetModel {
       'tags': tags,
       'isFeatured': isFeatured,
       'isRecentlyAdded': isRecentlyAdded,
+      'createdAtIso': createdAtIso,
     };
   }
 }

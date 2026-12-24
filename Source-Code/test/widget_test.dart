@@ -205,4 +205,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Welcome Back'), findsOneWidget);
   });
+
+  testWidgets('Pet Listings filters, sorts, and shows empty state when none match', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'ff_onboarding_completed': true});
+    final services = ServiceLocator();
+
+    await tester.pumpWidget(
+      FurryFriendsApp(
+        services: services,
+        splashDelay: const Duration(milliseconds: 50),
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dogs'), findsOneWidget);
+    expect(find.text('Cats'), findsOneWidget);
+    expect(find.text('Rabbits'), findsOneWidget);
+    expect(find.text('Birds'), findsOneWidget);
+
+    // Filter by Dogs
+    await tester.tap(find.text('Dogs'));
+    await tester.pumpAndSettle();
+    expect(find.text('Milo'), findsOneWidget);
+    expect(find.text('Rocky'), findsOneWidget);
+    expect(find.text('Luna'), findsNothing);
+
+    // Filter by Age: Under 1 yr (leaves only Rocky)
+    await tester.tap(find.text('All Ages'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Under 1 yr').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Rocky'), findsOneWidget);
+    expect(find.text('Milo'), findsNothing);
+
+    // Search for non-existent pet -> No pets found
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search by name or breed...'),
+      'Zebra',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No pets found'), findsOneWidget);
+
+    // Reset filters restores all pets
+    await tester.ensureVisible(find.text('Reset filters'));
+    await tester.tap(find.text('Reset filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kiwi'), findsOneWidget);
+
+    // Switch sort to Oldest
+    await tester.tap(find.text('Newest'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Oldest').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Coco'), findsOneWidget);
+  });
 }

@@ -3,7 +3,13 @@ import '../models/pet_model.dart';
 import '../repositories/pet_repository.dart';
 import '../utils/app_error.dart';
 
-/// State provider for adoptable pets, filtering, and favorites.
+/// Sort order for pet listings.
+enum PetSortOrder { newest, oldest }
+
+/// Age bracket filter options.
+enum PetAgeGroup { underOneYear, oneYearPlus }
+
+/// State provider for adoptable pets, filtering, sorting, and favorites.
 class PetProvider extends ChangeNotifier {
   PetProvider(this._repository);
 
@@ -12,6 +18,10 @@ class PetProvider extends ChangeNotifier {
   List<PetModel> _pets = [];
   Set<String> _favoriteIds = {};
   PetSpecies? _selectedSpecies;
+  String? _selectedGender;
+  String? _selectedLocation;
+  PetAgeGroup? _selectedAgeGroup;
+  PetSortOrder _sortOrder = PetSortOrder.newest;
   String _searchQuery = '';
   bool _isLoading = false;
   String? _errorMessage;
@@ -19,20 +29,65 @@ class PetProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   PetSpecies? get selectedSpecies => _selectedSpecies;
+  String? get selectedGender => _selectedGender;
+  String? get selectedLocation => _selectedLocation;
+  PetAgeGroup? get selectedAgeGroup => _selectedAgeGroup;
+  PetSortOrder get sortOrder => _sortOrder;
   String get searchQuery => _searchQuery;
   Set<String> get favoriteIds => Set.unmodifiable(_favoriteIds);
 
+  bool get hasActiveFilters =>
+      _selectedSpecies != null ||
+      _selectedGender != null ||
+      _selectedLocation != null ||
+      _selectedAgeGroup != null ||
+      _searchQuery.trim().isNotEmpty;
+
+  List<String> get availableGenders =>
+      _pets.map((p) => p.gender).where((g) => g.isNotEmpty).toSet().toList()
+        ..sort();
+
+  List<String> get availableLocations =>
+      _pets.map((p) => p.location).where((l) => l.isNotEmpty).toSet().toList()
+        ..sort();
+
   List<PetModel> get filteredPets {
-    return _pets.where((pet) {
+    final results = _pets.where((pet) {
       final matchesSpecies =
           _selectedSpecies == null || pet.species == _selectedSpecies;
+      final matchesGender =
+          _selectedGender == null || pet.gender == _selectedGender;
+      final matchesLocation =
+          _selectedLocation == null || pet.location == _selectedLocation;
+      final matchesAge =
+          _selectedAgeGroup == null || _matchesAgeGroup(pet, _selectedAgeGroup!);
+
       final q = _searchQuery.trim().toLowerCase();
       final matchesQuery = q.isEmpty ||
           pet.name.toLowerCase().contains(q) ||
-          pet.breed.toLowerCase().contains(q) ||
-          pet.location.toLowerCase().contains(q);
-      return matchesSpecies && matchesQuery;
+          pet.breed.toLowerCase().contains(q);
+
+      return matchesSpecies &&
+          matchesGender &&
+          matchesLocation &&
+          matchesAge &&
+          matchesQuery;
     }).toList();
+
+    results.sort((a, b) {
+      final cmp = a.createdAtIso.compareTo(b.createdAtIso);
+      return _sortOrder == PetSortOrder.newest ? -cmp : cmp;
+    });
+
+    return results;
+  }
+
+  static bool _matchesAgeGroup(PetModel pet, PetAgeGroup group) {
+    final isMonths = pet.ageLabel.toLowerCase().contains('mo');
+    return switch (group) {
+      PetAgeGroup.underOneYear => isMonths,
+      PetAgeGroup.oneYearPlus => !isMonths,
+    };
   }
 
   List<PetModel> get favoritePets =>
@@ -73,8 +128,37 @@ class PetProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setGenderFilter(String? gender) {
+    _selectedGender = gender;
+    notifyListeners();
+  }
+
+  void setLocationFilter(String? location) {
+    _selectedLocation = location;
+    notifyListeners();
+  }
+
+  void setAgeGroupFilter(PetAgeGroup? ageGroup) {
+    _selectedAgeGroup = ageGroup;
+    notifyListeners();
+  }
+
+  void setSortOrder(PetSortOrder order) {
+    _sortOrder = order;
+    notifyListeners();
+  }
+
   void setSearchQuery(String query) {
     _searchQuery = query;
+    notifyListeners();
+  }
+
+  void resetFilters() {
+    _selectedSpecies = null;
+    _selectedGender = null;
+    _selectedLocation = null;
+    _selectedAgeGroup = null;
+    _searchQuery = '';
     notifyListeners();
   }
 
