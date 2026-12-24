@@ -8,12 +8,18 @@ import '../providers/notification_provider.dart';
 import '../providers/pet_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/app_button.dart';
+import '../widgets/application_status_badge.dart';
 import '../widgets/responsive_container.dart';
 import '../widgets/status_badge.dart';
 
-/// User profile screen displaying local account info and sign-out action.
+/// User profile screen with profile editing, adoption history, and management links.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
+
+  String _formatDate(String iso) {
+    if (iso.length >= 10) return iso.substring(0, 10);
+    return iso.isEmpty ? 'Unknown date' : iso;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +28,13 @@ class ProfileScreen extends StatelessWidget {
     final adoptionProvider = context.watch<AdoptionProvider>();
     final notificationProvider = context.watch<NotificationProvider>();
     final user = userProvider.currentUser;
+    final history = adoptionProvider.applications;
     final textTheme = Theme.of(context).textTheme;
 
     return SingleChildScrollView(
       child: ResponsiveContainer(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 540),
+          constraints: const BoxConstraints(maxWidth: 640),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -57,9 +64,27 @@ class ProfileScreen extends StatelessWidget {
                         user?.email ?? 'guest@furryfriends.local',
                         style: textTheme.bodyMedium,
                       ),
+                      if (user?.phone.isNotEmpty == true) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(user!.phone, style: textTheme.bodyMedium),
+                      ],
+                      if (user?.city.isNotEmpty == true) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(user!.city, style: textTheme.bodyMedium),
+                      ],
                       const SizedBox(height: AppSpacing.sm),
                       StatusBadge(
                         label: (user?.role.name ?? 'adopter').toUpperCase(),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      AppButton(
+                        label: 'Edit Profile',
+                        icon: Icons.edit_outlined,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: () => Navigator.pushNamed(
+                          context,
+                          AppRoutes.editProfile,
+                        ),
                       ),
                     ],
                   ),
@@ -91,7 +116,7 @@ class ProfileScreen extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '${adoptionProvider.applications.length}',
+                            '${history.length}',
                             style: textTheme.titleMedium,
                           ),
                           const SizedBox(width: AppSpacing.xxs),
@@ -133,6 +158,40 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(
+                        Icons.home_work_outlined,
+                        color: AppColors.secondary,
+                      ),
+                      title: const Text('Shelter Management'),
+                      subtitle: const Text('Add, edit, or delete pet listings'),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.textMuted,
+                      ),
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.shelterManagement,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(
+                        Icons.admin_panel_settings_outlined,
+                        color: AppColors.secondary,
+                      ),
+                      title: const Text('Admin Dashboard'),
+                      subtitle: const Text('Stats & application management'),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.textMuted,
+                      ),
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.adminDashboard,
+                      ),
+                    ),
+                    const Divider(height: 1),
                     const ListTile(
                       leading: Icon(
                         Icons.storage_outlined,
@@ -144,6 +203,48 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: AppSpacing.lg),
+              Text('Adoption History', style: textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.sm),
+              if (history.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Text(
+                      'No adoption applications yet. Apply for a pet to see your history here.',
+                      style: textTheme.bodyMedium,
+                    ),
+                  ),
+                )
+              else
+                ...history.take(5).map(
+                      (app) => Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            leading: const CircleAvatar(
+                              backgroundColor: AppColors.primaryLight,
+                              child: Icon(
+                                Icons.pets,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            title: Text(app.petName),
+                            subtitle: Text(
+                              'Submitted ${_formatDate(app.createdAtIso)}',
+                            ),
+                            trailing:
+                                ApplicationStatusBadge(status: app.status),
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.applicationDetail,
+                              arguments: app,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
                 label: 'Sign Out',

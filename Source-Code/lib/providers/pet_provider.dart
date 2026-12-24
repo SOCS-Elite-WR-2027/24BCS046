@@ -26,6 +26,7 @@ class PetProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
+  List<PetModel> get allPets => List.unmodifiable(_pets);
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   PetSpecies? get selectedSpecies => _selectedSpecies;
@@ -160,6 +161,45 @@ class PetProvider extends ChangeNotifier {
     _selectedAgeGroup = null;
     _searchQuery = '';
     notifyListeners();
+  }
+
+  Future<void> addPet(PetModel pet) async {
+    _pets = [pet, ..._pets];
+    notifyListeners();
+    try {
+      await _repository.savePets(_pets);
+    } on AppError catch (e) {
+      _errorMessage = e.message;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updatePet(PetModel pet) async {
+    _pets = _pets.map((p) => p.id == pet.id ? pet : p).toList();
+    notifyListeners();
+    try {
+      await _repository.savePets(_pets);
+    } on AppError catch (e) {
+      _errorMessage = e.message;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deletePet(String petId) async {
+    _pets = _pets.where((p) => p.id != petId).toList();
+    final updatedFavorites = Set<String>.from(_favoriteIds)..remove(petId);
+    final favoritesChanged = updatedFavorites.length != _favoriteIds.length;
+    _favoriteIds = updatedFavorites;
+    notifyListeners();
+    try {
+      await _repository.savePets(_pets);
+      if (favoritesChanged) {
+        await _repository.saveFavoriteIds(updatedFavorites);
+      }
+    } on AppError catch (e) {
+      _errorMessage = e.message;
+      notifyListeners();
+    }
   }
 
   Future<void> toggleFavorite(String petId) async {

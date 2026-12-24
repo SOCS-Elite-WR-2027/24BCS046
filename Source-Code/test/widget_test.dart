@@ -463,4 +463,133 @@ void main() {
     final persistedApps = await services.adoptionRepository.fetchApplications();
     expect(persistedApps.first.status.name, 'approved');
   });
+
+  testWidgets('Profile editing, Shelter CRUD, and Admin Dashboard work locally', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'ff_onboarding_completed': true,
+      'ff_adoption_applications':
+          '[{"id":"app_admin_1","petId":"pet_1","petName":"Milo","userId":"demo_user_1","shelterId":"shelter_1","applicantName":"Demo Adopter","applicantEmail":"demo@furryfriends.local","applicantAge":26,"applicantPhone":"9999988888","applicantAddress":"5 MG Road","petCareExperience":"First-time adopter","familyDetails":"2 adults","homeType":"Apartment","hasSafeEnvironment":true,"hasLandlordApproval":true,"notes":"","status":"submitted","createdAtIso":"2026-12-24T12:00:00Z"}]',
+    });
+    final services = ServiceLocator();
+
+    await tester.pumpWidget(
+      FurryFriendsApp(
+        services: services,
+        splashDelay: const Duration(milliseconds: 50),
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+
+    // Open Profile -> verify Adoption History & edit profile
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Adoption History'), findsOneWidget);
+    expect(find.text('Milo'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Edit Profile'));
+    await tester.tap(find.text('Edit Profile'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Rithanya S',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Phone Number'),
+      '9876543210',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'City'),
+      'Bengaluru',
+    );
+    await tester.ensureVisible(find.text('Save Profile'));
+    await tester.tap(find.text('Save Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rithanya S'), findsOneWidget);
+    expect(find.text('9876543210'), findsOneWidget);
+    expect(find.text('Bengaluru'), findsOneWidget);
+
+    // Open Shelter Management -> Add, Edit, Delete pet
+    await tester.ensureVisible(find.text('Shelter Management'));
+    await tester.tap(find.text('Shelter Management'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add Pet'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Pet Name'),
+      'Buddy',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Breed'),
+      'Beagle',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Age (e.g. 2 yrs)'),
+      '1 yr',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Location / City'),
+      'Chennai',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Description'),
+      'Friendly beagle puppy.',
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Add Pet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buddy'), findsOneWidget);
+
+    // Edit Buddy -> Buddy Jr
+    await tester.tap(find.byTooltip('Edit Buddy'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Pet Name'),
+      'Buddy Jr',
+    );
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buddy Jr'), findsOneWidget);
+
+    // Delete Buddy Jr
+    await tester.tap(find.byTooltip('Delete Buddy Jr'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buddy Jr'), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Open Admin Dashboard -> verify stats and update application status
+    await tester.ensureVisible(find.text('Admin Dashboard'));
+    await tester.tap(find.text('Admin Dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Total Users'), findsOneWidget);
+    expect(find.text('Total Pets'), findsOneWidget);
+    expect(find.text('Applications'), findsOneWidget);
+    expect(find.text('Manage Adoption Applications'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Approve'));
+    await tester.tap(find.text('Approve'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Approved: 1'), findsOneWidget);
+    final updatedApps = await services.adoptionRepository.fetchApplications();
+    expect(updatedApps.first.status.name, 'approved');
+  });
 }

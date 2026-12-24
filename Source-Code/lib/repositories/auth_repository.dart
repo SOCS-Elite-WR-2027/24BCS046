@@ -6,6 +6,8 @@ import '../utils/app_error.dart';
 abstract interface class AuthRepository {
   Future<UserModel?> getCurrentUser();
   Future<void> saveCurrentUser(UserModel? user);
+  Future<List<UserModel>> fetchAllUsers();
+  Future<UserModel> updateProfile(UserModel updated);
   Future<UserModel> loginWithEmailPassword({
     required String email,
     required String password,
@@ -58,6 +60,36 @@ class LocalAuthRepository implements AuthRepository {
   @override
   Future<void> saveCurrentUser(UserModel? user) async {
     await _storage.setJsonMap(_userKey, user?.toJson());
+  }
+
+  @override
+  Future<List<UserModel>> fetchAllUsers() async {
+    final accounts = await _loadAccounts();
+    return accounts.map(UserModel.fromJson).toList();
+  }
+
+  @override
+  Future<UserModel> updateProfile(UserModel updated) async {
+    final accounts = await _loadAccounts();
+    final normalizedEmail = updated.email.trim().toLowerCase();
+    final index = accounts.indexWhere(
+      (a) =>
+          a['id'] == updated.id ||
+          (a['email'] as String? ?? '').toLowerCase() == normalizedEmail,
+    );
+
+    if (index != -1) {
+      accounts[index] = {
+        ...accounts[index],
+        'name': updated.name.trim(),
+        'phone': updated.phone.trim(),
+        'city': updated.city.trim(),
+      };
+      await _storage.setJsonList(_accountsKey, accounts);
+    }
+
+    await saveCurrentUser(updated);
+    return updated;
   }
 
   @override

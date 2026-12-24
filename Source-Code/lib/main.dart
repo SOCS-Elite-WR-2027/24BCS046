@@ -9,9 +9,11 @@ import 'providers/notification_provider.dart';
 import 'providers/pet_provider.dart';
 import 'providers/shelter_provider.dart';
 import 'providers/user_provider.dart';
+import 'screens/admin_dashboard_screen.dart';
 import 'screens/adoption_application_screen.dart';
 import 'screens/application_detail_screen.dart';
 import 'screens/applications_screen.dart';
+import 'screens/edit_profile_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/home_shell_screen.dart';
 import 'screens/login_screen.dart';
@@ -19,6 +21,7 @@ import 'screens/notifications_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/pet_detail_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/shelter_management_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/service_locator.dart';
 
@@ -153,6 +156,21 @@ class FurryFriendsApp extends StatelessWidget {
             case AppRoutes.notifications:
               return MaterialPageRoute<void>(
                 builder: (_) => const NotificationsScreen(),
+                settings: settings,
+              );
+            case AppRoutes.editProfile:
+              return MaterialPageRoute<void>(
+                builder: (_) => const EditProfileScreen(),
+                settings: settings,
+              );
+            case AppRoutes.shelterManagement:
+              return MaterialPageRoute<void>(
+                builder: (_) => const ShelterManagementScreen(),
+                settings: settings,
+              );
+            case AppRoutes.adminDashboard:
+              return MaterialPageRoute<void>(
+                builder: (_) => const AdminDashboardScreen(),
                 settings: settings,
               );
             case AppRoutes.splash:

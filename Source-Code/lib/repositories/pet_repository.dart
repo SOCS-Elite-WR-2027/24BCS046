@@ -5,6 +5,7 @@ import '../storage/sample_data.dart';
 /// Contract for pet data access (local now, Firebase Firestore later).
 abstract interface class PetRepository {
   Future<List<PetModel>> fetchPets();
+  Future<void> savePets(List<PetModel> pets);
   Future<Set<String>> fetchFavoriteIds();
   Future<void> saveFavoriteIds(Set<String> ids);
 }
@@ -29,6 +30,14 @@ class LocalPetRepository implements PetRepository {
       SampleData.pets.map((p) => p.toJson()).toList(),
     );
     return List<PetModel>.from(SampleData.pets);
+  }
+
+  @override
+  Future<void> savePets(List<PetModel> pets) async {
+    await _storage.setJsonList(
+      _petsKey,
+      pets.map((p) => p.toJson()).toList(),
+    );
   }
 
   @override
