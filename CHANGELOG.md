@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [20da9b1] - 2026-12-24 23:04:55 IST
+
+- **Progression**: `4e11f2c` --> `174d6e2` --> `20da9b1`
+- **Old Commit Hash**: `174d6e2`
+- **New Commit Hash**: `20da9b1`
+- **Timestamp (IST)**: `2026-12-24 23:04:55 IST`
+- **Commit Message**: `feat(home): add home screen, categories, and 4-tab navigation`
+
+### Progression Summary
+Added HomeScreen with a personalized user welcome banner, live pet search bar, 4 category tiles (Dogs, Cats, Rabbits, Birds), Featured Pets carousel, and Recently Added grid.
+Created UserProvider and ProfileScreen displaying user details, favorites count, local demo mode, and a working Sign Out flow.
+Updated HomeShellScreen to a responsive 4-tab layout (Home, Explore, Favorites, Profile) and added Kiwi the Budgerigar to SampleData.
+Verified all changes with flutter analyze (0 issues) and flutter test (4/4 passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__22-09-51.log (577 bytes) remains the latest keylogger file on disk from the earlier Flutter PATH setup.
+No new keylogger entries were recorded during Prompt 4 development.
+All 9 created and updated Dart files in Source-Code/ were authored and verified in this session with flutter analyze and widget tests.
+
+---
+
 ## [4e11f2c] - 2026-12-24 23:01:15 IST
 
 - **Progression**: `4726658` --> `7831cd5` --> `4e11f2c`
