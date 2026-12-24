@@ -6,7 +6,10 @@ import 'models/pet_model.dart';
 import 'providers/pet_provider.dart';
 import 'providers/shelter_provider.dart';
 import 'screens/home_shell_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/pet_detail_screen.dart';
+import 'screens/splash_screen.dart';
 import 'services/service_locator.dart';
 
 void main() {
@@ -17,9 +20,14 @@ void main() {
 
 /// Root widget for FurryFriends Adopt.
 class FurryFriendsApp extends StatelessWidget {
-  const FurryFriendsApp({super.key, required this.services});
+  const FurryFriendsApp({
+    super.key,
+    required this.services,
+    this.splashDelay = const Duration(milliseconds: 1600),
+  });
 
   final ServiceLocator services;
+  final Duration splashDelay;
 
   @override
   Widget build(BuildContext context) {
@@ -37,20 +45,51 @@ class FurryFriendsApp extends StatelessWidget {
         title: 'FurryFriends Adopt',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        initialRoute: AppRoutes.home,
+        initialRoute: AppRoutes.splash,
         onGenerateRoute: (settings) {
-          if (settings.name == AppRoutes.petDetail &&
-              settings.arguments is PetModel) {
-            return MaterialPageRoute<void>(
-              builder: (_) =>
-                  PetDetailScreen(pet: settings.arguments! as PetModel),
-              settings: settings,
-            );
+          switch (settings.name) {
+            case AppRoutes.onboarding:
+              return MaterialPageRoute<void>(
+                builder: (_) => OnboardingScreen(
+                  onboardingRepository: services.onboardingRepository,
+                ),
+                settings: settings,
+              );
+            case AppRoutes.login:
+              return MaterialPageRoute<void>(
+                builder: (_) => LoginScreen(
+                  authRepository: services.authRepository,
+                ),
+                settings: settings,
+              );
+            case AppRoutes.home:
+              return MaterialPageRoute<void>(
+                builder: (_) => const HomeShellScreen(),
+                settings: settings,
+              );
+            case AppRoutes.petDetail:
+              if (settings.arguments is PetModel) {
+                return MaterialPageRoute<void>(
+                  builder: (_) =>
+                      PetDetailScreen(pet: settings.arguments! as PetModel),
+                  settings: settings,
+                );
+              }
+              return MaterialPageRoute<void>(
+                builder: (_) => const HomeShellScreen(),
+                settings: settings,
+              );
+            case AppRoutes.splash:
+            default:
+              return MaterialPageRoute<void>(
+                builder: (_) => SplashScreen(
+                  onboardingRepository: services.onboardingRepository,
+                  authRepository: services.authRepository,
+                  delay: splashDelay,
+                ),
+                settings: settings,
+              );
           }
-          return MaterialPageRoute<void>(
-            builder: (_) => const HomeShellScreen(),
-            settings: settings,
-          );
         },
       ),
     );
