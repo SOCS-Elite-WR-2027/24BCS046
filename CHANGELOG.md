@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0b991fb] - 2026-12-24 23:43:59 IST
+
+- **Progression**: `4b681a0` --> `d01f35f` --> `0b991fb`
+- **Old Commit Hash**: `d01f35f`
+- **New Commit Hash**: `0b991fb`
+- **Timestamp (IST)**: `2026-12-24 23:43:59 IST`
+- **Commit Message**: `feat(admin): add profile editing, shelter management, and admin dashboard`
+
+### Progression Summary
+Added EditProfileScreen and extended UserProvider and AuthRepository to edit and persist user details locally alongside Adoption History on ProfileScreen.
+Added ShelterManagementScreen with local add, edit, and delete pet listing CRUD persisted via PetProvider and PetRepository.
+Created AdminDashboardScreen showing total users, total pets, applications, status breakdowns, and direct Pending/Approve/Reject controls.
+Wired new routes in main.dart and verified all changes with flutter analyze (0 issues) and flutter test (8/8 passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__22-09-51.log (577 bytes) remains the latest keylogger file on disk from the earlier Flutter PATH setup.
+No new keylogger entries were recorded during Prompt 9 development.
+All 11 created and updated Dart files in Source-Code/ were authored and verified in this session with flutter analyze and widget tests.
+
+---
+
 ## [4b681a0] - 2026-12-24 23:38:15 IST
 
 - **Progression**: `fc4af1e` --> `c37ee1f` --> `4b681a0`
