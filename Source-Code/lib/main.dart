@@ -90,8 +90,10 @@ class FurryFriendsApp extends StatelessWidget {
             case AppRoutes.petDetail:
               if (settings.arguments is PetModel) {
                 return MaterialPageRoute<void>(
-                  builder: (_) =>
-                      PetDetailScreen(pet: settings.arguments! as PetModel),
+                  builder: (_) => PetDetailScreen(
+                    pet: settings.arguments! as PetModel,
+                    adoptionRepository: services.adoptionRepository,
+                  ),
                   settings: settings,
                 );
               }

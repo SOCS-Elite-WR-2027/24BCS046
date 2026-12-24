@@ -269,4 +269,85 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Coco'), findsOneWidget);
   });
+
+  testWidgets('Pet Details opens, toggles Favorites persistently, and submits Adopt Now', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'ff_onboarding_completed': true});
+    final services = ServiceLocator();
+
+    await tester.pumpWidget(
+      FurryFriendsApp(
+        services: services,
+        splashDelay: const Duration(milliseconds: 50),
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+
+    // Open Milo details from Home
+    await tester.ensureVisible(find.text('Milo').first);
+    await tester.tap(find.text('Milo').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('About Milo'), findsOneWidget);
+    expect(find.text('Adopt Now'), findsOneWidget);
+    expect(find.text('Add to Favorites'), findsOneWidget);
+
+    // Add to Favorites on Pet Details
+    await tester.ensureVisible(find.text('Add to Favorites'));
+    await tester.tap(find.text('Add to Favorites'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove from Favorites'), findsOneWidget);
+
+    // Submit Adopt Now request
+    await tester.ensureVisible(find.text('Adopt Now'));
+    await tester.tap(find.text('Adopt Now'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Your Name'),
+      'Guest Adopter',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'guest@furryfriends.local',
+    );
+    await tester.tap(find.text('Submit Request'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Request Submitted'), findsOneWidget);
+    final apps = await services.adoptionRepository.fetchApplications();
+    expect(apps.length, 1);
+    expect(apps.first.petName, 'Milo');
+
+    // Navigate back and check Favorites tab
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Favorites'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved Pets (1)'), findsOneWidget);
+    expect(find.text('Milo'), findsOneWidget);
+
+    // Simulate app restart with a fresh ServiceLocator reading persisted SharedPreferences
+    final restartedServices = ServiceLocator();
+    await tester.pumpWidget(
+      FurryFriendsApp(
+        services: restartedServices,
+        splashDelay: const Duration(milliseconds: 50),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Favorites'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved Pets (1)'), findsOneWidget);
+    expect(find.text('Milo'), findsOneWidget);
+  });
 }
