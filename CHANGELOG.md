@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [03a7533] - 2026-12-24 23:08:30 IST
+
+- **Progression**: `20da9b1` --> `6991efe` --> `03a7533`
+- **Old Commit Hash**: `6991efe`
+- **New Commit Hash**: `03a7533`
+- **Timestamp (IST)**: `2026-12-24 23:08:30 IST`
+- **Commit Message**: `feat(listings): add search, age/gender/location filters, and sorting`
+
+### Progression Summary
+Added createdAtIso timestamps to PetModel and SampleData for deterministic Newest and Oldest pet sorting.
+Extended PetProvider with age group, gender, and location filters, sort ordering, and resetFilters support.
+Updated DiscoverPetsScreen with category chips (Dogs, Cats, Rabbits, Birds), attribute filter dropdowns, and a scrollable empty state.
+Verified all changes with flutter analyze (0 issues) and flutter test (5/5 passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__22-09-51.log (577 bytes) remains the latest keylogger file on disk from the earlier Flutter PATH setup.
+No new keylogger entries were recorded during Prompt 5 development.
+All 6 updated Dart files in Source-Code/ were authored and verified in this session with flutter analyze and widget tests.
+
+---
+
 ## [20da9b1] - 2026-12-24 23:04:55 IST
 
 - **Progression**: `4e11f2c` --> `174d6e2` --> `20da9b1`
