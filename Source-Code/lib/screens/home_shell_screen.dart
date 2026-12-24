@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_routes.dart';
 import '../models/pet_model.dart';
+import '../providers/adoption_provider.dart';
+import '../providers/notification_provider.dart';
 import '../providers/pet_provider.dart';
 import '../providers/user_provider.dart';
 import '../utils/responsive.dart';
@@ -50,6 +53,8 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<UserProvider>().loadUser();
+        context.read<AdoptionProvider>().loadApplications();
+        context.read<NotificationProvider>().loadNotifications();
       }
     });
   }
@@ -67,6 +72,7 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
   @override
   Widget build(BuildContext context) {
     final isMobile = Responsive.isMobile(context);
+    final unreadCount = context.watch<NotificationProvider>().unreadCount;
 
     final pages = [
       HomeScreen(
@@ -90,6 +96,20 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Notifications',
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRoutes.notifications),
+            icon: unreadCount > 0
+                ? Badge(
+                    label: Text('$unreadCount'),
+                    child: const Icon(Icons.notifications_outlined),
+                  )
+                : const Icon(Icons.notifications_outlined),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: isMobile
           ? pages[_selectedIndex]

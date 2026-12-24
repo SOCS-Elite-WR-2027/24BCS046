@@ -5,6 +5,8 @@ import '../constants/app_routes.dart';
 import '../constants/app_spacing.dart';
 import '../models/adoption_application_model.dart';
 import '../models/pet_model.dart';
+import '../providers/adoption_provider.dart';
+import '../providers/notification_provider.dart';
 import '../providers/user_provider.dart';
 import '../repositories/adoption_repository.dart';
 import '../utils/app_error.dart';
@@ -126,6 +128,14 @@ class _AdoptionApplicationScreenState extends State<AdoptionApplicationScreen> {
       );
 
       await widget.adoptionRepository.submitApplication(application);
+      if (!mounted) return;
+      await context.read<AdoptionProvider>().loadApplications();
+      if (!mounted) return;
+      await context.read<NotificationProvider>().addNotification(
+            title: 'Application Submitted',
+            body:
+                'Your adoption application for ${application.petName} (${application.id}) is Pending review.',
+          );
       if (!mounted) return;
       setState(() => _submittedApplication = application);
     } on AppError catch (e) {

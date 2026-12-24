@@ -2,14 +2,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'constants/app_routes.dart';
 import 'constants/app_theme.dart';
+import 'models/adoption_application_model.dart';
 import 'models/pet_model.dart';
+import 'providers/adoption_provider.dart';
+import 'providers/notification_provider.dart';
 import 'providers/pet_provider.dart';
 import 'providers/shelter_provider.dart';
 import 'providers/user_provider.dart';
 import 'screens/adoption_application_screen.dart';
+import 'screens/application_detail_screen.dart';
+import 'screens/applications_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/home_shell_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/notifications_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/pet_detail_screen.dart';
 import 'screens/register_screen.dart';
@@ -46,6 +52,16 @@ class FurryFriendsApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (_) => UserProvider(services.authRepository)..loadUser(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => NotificationProvider(services.notificationRepository)
+            ..loadNotifications(),
+        ),
+        ChangeNotifierProvider(
+          create: (ctx) => AdoptionProvider(
+            services.adoptionRepository,
+            ctx.read<NotificationProvider>(),
+          )..loadApplications(),
         ),
       ],
       child: MaterialApp(
@@ -114,6 +130,29 @@ class FurryFriendsApp extends StatelessWidget {
               }
               return MaterialPageRoute<void>(
                 builder: (_) => const HomeShellScreen(),
+                settings: settings,
+              );
+            case AppRoutes.applications:
+              return MaterialPageRoute<void>(
+                builder: (_) => const ApplicationsScreen(),
+                settings: settings,
+              );
+            case AppRoutes.applicationDetail:
+              if (settings.arguments is AdoptionApplicationModel) {
+                return MaterialPageRoute<void>(
+                  builder: (_) => ApplicationDetailScreen(
+                    application: settings.arguments! as AdoptionApplicationModel,
+                  ),
+                  settings: settings,
+                );
+              }
+              return MaterialPageRoute<void>(
+                builder: (_) => const ApplicationsScreen(),
+                settings: settings,
+              );
+            case AppRoutes.notifications:
+              return MaterialPageRoute<void>(
+                builder: (_) => const NotificationsScreen(),
                 settings: settings,
               );
             case AppRoutes.splash:

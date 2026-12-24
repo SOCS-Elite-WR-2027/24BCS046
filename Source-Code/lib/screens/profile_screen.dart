@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_routes.dart';
 import '../constants/app_spacing.dart';
+import '../providers/adoption_provider.dart';
+import '../providers/notification_provider.dart';
 import '../providers/pet_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/app_button.dart';
@@ -17,6 +19,8 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final userProvider = context.watch<UserProvider>();
     final petProvider = context.watch<PetProvider>();
+    final adoptionProvider = context.watch<AdoptionProvider>();
+    final notificationProvider = context.watch<NotificationProvider>();
     final user = userProvider.currentUser;
     final textTheme = Theme.of(context).textTheme;
 
@@ -74,6 +78,58 @@ class ProfileScreen extends StatelessWidget {
                       trailing: Text(
                         '${petProvider.favoritePets.length}',
                         style: textTheme.titleMedium,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(
+                        Icons.assignment_outlined,
+                        color: AppColors.primary,
+                      ),
+                      title: const Text('My Applications'),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${adoptionProvider.applications.length}',
+                            style: textTheme.titleMedium,
+                          ),
+                          const SizedBox(width: AppSpacing.xxs),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: AppColors.textMuted,
+                          ),
+                        ],
+                      ),
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.applications,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(
+                        Icons.notifications_outlined,
+                        color: AppColors.primary,
+                      ),
+                      title: const Text('Notifications'),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${notificationProvider.unreadCount}',
+                            style: textTheme.titleMedium,
+                          ),
+                          const SizedBox(width: AppSpacing.xxs),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: AppColors.textMuted,
+                          ),
+                        ],
+                      ),
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.notifications,
                       ),
                     ),
                     const Divider(height: 1),

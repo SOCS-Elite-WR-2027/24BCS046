@@ -1,5 +1,6 @@
 import '../repositories/adoption_repository.dart';
 import '../repositories/auth_repository.dart';
+import '../repositories/notification_repository.dart';
 import '../repositories/onboarding_repository.dart';
 import '../repositories/pet_repository.dart';
 import '../repositories/shelter_repository.dart';
@@ -15,6 +16,7 @@ class ServiceLocator {
     adoptionRepository = LocalAdoptionRepository(this.storage);
     authRepository = LocalAuthRepository(this.storage);
     onboardingRepository = LocalOnboardingRepository(this.storage);
+    notificationRepository = LocalNotificationRepository(this.storage);
   }
 
   final LocalStorageService storage;
@@ -23,4 +25,5 @@ class ServiceLocator {
   late final AdoptionRepository adoptionRepository;
   late final AuthRepository authRepository;
   late final OnboardingRepository onboardingRepository;
+  late final NotificationRepository notificationRepository;
 }

@@ -201,6 +201,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Demo Adopter'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Sign Out'));
     await tester.tap(find.text('Sign Out'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome Back'), findsOneWidget);
@@ -381,5 +382,85 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Saved Pets (1)'), findsOneWidget);
     expect(find.text('Milo'), findsOneWidget);
+  });
+
+  testWidgets('Application Tracking displays applications, updates status, and records notifications', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'ff_onboarding_completed': true,
+      'ff_adoption_applications':
+          '[{"id":"app_demo_101","petId":"pet_1","petName":"Milo","userId":"guest_user","shelterId":"shelter_1","applicantName":"Guest Adopter","applicantEmail":"guest@furryfriends.local","applicantAge":28,"applicantPhone":"9876543210","applicantAddress":"12 Park Street","petCareExperience":"Previously owned pets","familyDetails":"2 adults","homeType":"House","hasSafeEnvironment":true,"hasLandlordApproval":true,"notes":"Excited to adopt!","status":"submitted","createdAtIso":"2026-12-24T10:00:00Z"}]',
+    });
+    final services = ServiceLocator();
+
+    await tester.pumpWidget(
+      FurryFriendsApp(
+        services: services,
+        splashDelay: const Duration(milliseconds: 50),
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+
+    // Open Profile -> My Applications
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('My Applications'));
+    await tester.tap(find.text('My Applications'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Milo'), findsOneWidget);
+    expect(find.text('ID: app_demo_101'), findsOneWidget);
+    expect(find.text('Submitted: 2026-12-24'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
+
+    // Open Application Details and simulate approval
+    await tester.tap(find.text('Milo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Application ID: app_demo_101'), findsOneWidget);
+    expect(find.text('Applicant & Home Details'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Approve'));
+    await tester.tap(find.text('Approve'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Approved'), findsOneWidget);
+
+    // Go back to Applications list -> Home -> Notifications bell
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Approved'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Application Approved'), findsOneWidget);
+    expect(
+      find.text(
+        'Your adoption application for Milo (app_demo_101) is now Approved.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+
+    final persistedNotifications =
+        await services.notificationRepository.fetchNotifications();
+    expect(persistedNotifications.length, 1);
+    expect(persistedNotifications.first.isRead, isTrue);
+
+    final persistedApps = await services.adoptionRepository.fetchApplications();
+    expect(persistedApps.first.status.name, 'approved');
   });
 }
