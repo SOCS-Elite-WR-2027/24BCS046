@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4b681a0] - 2026-12-24 23:38:15 IST
+
+- **Progression**: `fc4af1e` --> `c37ee1f` --> `4b681a0`
+- **Old Commit Hash**: `c37ee1f`
+- **New Commit Hash**: `4b681a0`
+- **Timestamp (IST)**: `2026-12-24 23:38:15 IST`
+- **Commit Message**: `feat(tracking): add application tracking and notifications`
+
+### Progression Summary
+Added NotificationRepository, NotificationProvider, AdoptionProvider, and ApplicationStatusBadge for local application tracking and status alerts.
+Created ApplicationsScreen, ApplicationDetailScreen (with Approve/Reject demo review controls), and NotificationsScreen with mark-read support.
+Integrated a notifications bell badge into HomeShellScreen, added My Applications and Notifications links to ProfileScreen, and logged submission notifications.
+Wired providers and routes in main.dart and verified all flows with flutter analyze (0 issues) and flutter test (7/7 passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__22-09-51.log (577 bytes) remains the latest keylogger file on disk from the earlier Flutter PATH setup.
+No new keylogger entries were recorded during Prompt 8 development.
+All 15 created and updated Dart files in Source-Code/ were authored and verified in this session with flutter analyze and widget tests.
+
+---
+
 ## [fc4af1e] - 2026-12-24 23:19:00 IST
 
 - **Progression**: `402fb9f` --> `173c5b7` --> `fc4af1e`
