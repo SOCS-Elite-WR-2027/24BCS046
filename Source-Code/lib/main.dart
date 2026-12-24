@@ -6,6 +6,7 @@ import 'models/pet_model.dart';
 import 'providers/pet_provider.dart';
 import 'providers/shelter_provider.dart';
 import 'providers/user_provider.dart';
+import 'screens/adoption_application_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/home_shell_screen.dart';
 import 'screens/login_screen.dart';
@@ -91,6 +92,20 @@ class FurryFriendsApp extends StatelessWidget {
               if (settings.arguments is PetModel) {
                 return MaterialPageRoute<void>(
                   builder: (_) => PetDetailScreen(
+                    pet: settings.arguments! as PetModel,
+                    adoptionRepository: services.adoptionRepository,
+                  ),
+                  settings: settings,
+                );
+              }
+              return MaterialPageRoute<void>(
+                builder: (_) => const HomeShellScreen(),
+                settings: settings,
+              );
+            case AppRoutes.applyAdoption:
+              if (settings.arguments is PetModel) {
+                return MaterialPageRoute<bool>(
+                  builder: (_) => AdoptionApplicationScreen(
                     pet: settings.arguments! as PetModel,
                     adoptionRepository: services.adoptionRepository,
                   ),

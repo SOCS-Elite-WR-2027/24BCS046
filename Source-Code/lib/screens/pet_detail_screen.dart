@@ -1,13 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_routes.dart';
 import '../constants/app_spacing.dart';
-import '../models/adoption_application_model.dart';
 import '../models/pet_model.dart';
 import '../providers/pet_provider.dart';
-import '../providers/user_provider.dart';
 import '../repositories/adoption_repository.dart';
-import '../utils/validators.dart';
 import '../widgets/app_button.dart';
 import '../widgets/responsive_container.dart';
 import '../widgets/status_badge.dart';
@@ -40,28 +38,14 @@ class _PetDetailScreenState extends State<PetDetailScreen> {
     };
   }
 
-  Future<void> _openAdoptDialog() async {
-    final user = context.read<UserProvider>().currentUser;
-    final submitted = await showDialog<bool>(
-      context: context,
-      builder: (_) => _AdoptRequestDialog(
-        pet: widget.pet,
-        userId: user?.id ?? 'guest_user',
-        initialName: user?.name ?? '',
-        initialEmail: user?.email ?? '',
-        adoptionRepository: widget.adoptionRepository,
-      ),
+  Future<void> _openAdoptForm() async {
+    final submitted = await Navigator.pushNamed<bool>(
+      context,
+      AppRoutes.applyAdoption,
+      arguments: widget.pet,
     );
-
     if (submitted == true && mounted) {
       setState(() => _hasApplied = true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Adoption request for ${widget.pet.name} saved locally!',
-          ),
-        ),
-      );
     }
   }
 
@@ -215,11 +199,11 @@ class _PetDetailScreenState extends State<PetDetailScreen> {
                   runSpacing: AppSpacing.sm,
                   children: [
                     AppButton(
-                      label: _hasApplied ? 'Request Submitted' : 'Adopt Now',
+                      label: _hasApplied ? 'Application Submitted' : 'Adopt Now',
                       icon: _hasApplied
                           ? Icons.check_circle_outline
                           : Icons.pets,
-                      onPressed: _hasApplied ? null : _openAdoptDialog,
+                      onPressed: _hasApplied ? null : _openAdoptForm,
                     ),
                     AppButton(
                       label: isFavorite
@@ -237,129 +221,6 @@ class _PetDetailScreenState extends State<PetDetailScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _AdoptRequestDialog extends StatefulWidget {
-  const _AdoptRequestDialog({
-    required this.pet,
-    required this.userId,
-    required this.initialName,
-    required this.initialEmail,
-    required this.adoptionRepository,
-  });
-
-  final PetModel pet;
-  final String userId;
-  final String initialName;
-  final String initialEmail;
-  final AdoptionRepository? adoptionRepository;
-
-  @override
-  State<_AdoptRequestDialog> createState() => _AdoptRequestDialogState();
-}
-
-class _AdoptRequestDialogState extends State<_AdoptRequestDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nameController;
-  late final TextEditingController _emailController;
-  final _notesController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController(text: widget.initialName);
-    _emailController = TextEditingController(text: widget.initialEmail);
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _notesController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    final repo = widget.adoptionRepository;
-    if (repo != null) {
-      await repo.submitApplication(
-        AdoptionApplicationModel(
-          id: 'app_${DateTime.now().millisecondsSinceEpoch}',
-          petId: widget.pet.id,
-          petName: widget.pet.name,
-          userId: widget.userId,
-          shelterId: widget.pet.shelterId,
-          applicantName: _nameController.text.trim(),
-          applicantEmail: _emailController.text.trim(),
-          notes: _notesController.text.trim(),
-          status: ApplicationStatus.submitted,
-          createdAtIso: DateTime.now().toIso8601String(),
-        ),
-      );
-    }
-    if (mounted) {
-      Navigator.pop(context, true);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Adopt ${widget.pet.name}'),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  controller: _nameController,
-                  validator: (v) =>
-                      Validators.requiredField(v, fieldName: 'Your name'),
-                  decoration: const InputDecoration(
-                    labelText: 'Your Name',
-                    prefixIcon: Icon(Icons.person_outline),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: Validators.email,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                TextFormField(
-                  controller: _notesController,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Why would you like to adopt?',
-                    alignLabelWithHint: true,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-        ElevatedButton(
-          onPressed: _submit,
-          child: const Text('Submit Request'),
-        ),
-      ],
     );
   }
 }

@@ -304,26 +304,58 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Remove from Favorites'), findsOneWidget);
 
-    // Submit Adopt Now request
+    // Submit Adopt Now application & Home Suitability Questionnaire
     await tester.ensureVisible(find.text('Adopt Now'));
     await tester.tap(find.text('Adopt Now'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Apply for Milo'), findsOneWidget);
+    expect(find.text('Home Suitability Questionnaire'), findsOneWidget);
+
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Your Name'),
+      find.widgetWithText(TextFormField, 'Full Name'),
       'Guest Adopter',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Email'),
+      find.widgetWithText(TextFormField, 'Age'),
+      '27',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Phone Number'),
+      '9876543210',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email Address'),
       'guest@furryfriends.local',
     );
-    await tester.tap(find.text('Submit Request'));
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Residential Address'),
+      '12 Park Street, Bengaluru',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Family & Household Details'),
+      '2 adults, no other pets',
+    );
+
+    final safeCheckbox = find.byType(CheckboxListTile).first;
+    await tester.ensureVisible(safeCheckbox);
+    await tester.tap(safeCheckbox);
     await tester.pumpAndSettle();
 
-    expect(find.text('Request Submitted'), findsOneWidget);
+    await tester.ensureVisible(find.text('Submit Application'));
+    await tester.tap(find.text('Submit Application'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Application Submitted!'), findsOneWidget);
     final apps = await services.adoptionRepository.fetchApplications();
     expect(apps.length, 1);
     expect(apps.first.petName, 'Milo');
+    expect(apps.first.applicantAge, 27);
+    expect(apps.first.hasSafeEnvironment, isTrue);
+
+    await tester.tap(find.text('Back to Milo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Application Submitted'), findsOneWidget);
 
     // Navigate back and check Favorites tab
     await tester.pageBack();

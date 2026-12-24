@@ -7,6 +7,7 @@ abstract final class AppRoutes {
   static const String forgotPassword = '/forgot-password';
   static const String home = '/home';
   static const String petDetail = '/pet-detail';
+  static const String applyAdoption = '/apply-adoption';
   static const String favorites = '/favorites';
   static const String shelters = '/shelters';
   static const String profile = '/profile';

@@ -1,7 +1,7 @@
 /// Status of an adoption application.
 enum ApplicationStatus { submitted, underReview, approved, rejected }
 
-/// Domain model representing a user's pet adoption application.
+/// Domain model representing a user's pet adoption application & questionnaire.
 class AdoptionApplicationModel {
   const AdoptionApplicationModel({
     required this.id,
@@ -14,6 +14,14 @@ class AdoptionApplicationModel {
     required this.notes,
     required this.status,
     required this.createdAtIso,
+    this.applicantAge = 0,
+    this.applicantPhone = '',
+    this.applicantAddress = '',
+    this.petCareExperience = '',
+    this.familyDetails = '',
+    this.homeType = '',
+    this.hasSafeEnvironment = false,
+    this.hasLandlordApproval = true,
   });
 
   final String id;
@@ -26,6 +34,14 @@ class AdoptionApplicationModel {
   final String notes;
   final ApplicationStatus status;
   final String createdAtIso;
+  final int applicantAge;
+  final String applicantPhone;
+  final String applicantAddress;
+  final String petCareExperience;
+  final String familyDetails;
+  final String homeType;
+  final bool hasSafeEnvironment;
+  final bool hasLandlordApproval;
 
   factory AdoptionApplicationModel.fromJson(Map<String, dynamic> json) {
     return AdoptionApplicationModel(
@@ -42,6 +58,14 @@ class AdoptionApplicationModel {
         orElse: () => ApplicationStatus.submitted,
       ),
       createdAtIso: json['createdAtIso'] as String? ?? '',
+      applicantAge: json['applicantAge'] as int? ?? 0,
+      applicantPhone: json['applicantPhone'] as String? ?? '',
+      applicantAddress: json['applicantAddress'] as String? ?? '',
+      petCareExperience: json['petCareExperience'] as String? ?? '',
+      familyDetails: json['familyDetails'] as String? ?? '',
+      homeType: json['homeType'] as String? ?? '',
+      hasSafeEnvironment: json['hasSafeEnvironment'] as bool? ?? false,
+      hasLandlordApproval: json['hasLandlordApproval'] as bool? ?? true,
     );
   }
 
@@ -57,6 +81,14 @@ class AdoptionApplicationModel {
       'notes': notes,
       'status': status.name,
       'createdAtIso': createdAtIso,
+      'applicantAge': applicantAge,
+      'applicantPhone': applicantPhone,
+      'applicantAddress': applicantAddress,
+      'petCareExperience': petCareExperience,
+      'familyDetails': familyDetails,
+      'homeType': homeType,
+      'hasSafeEnvironment': hasSafeEnvironment,
+      'hasLandlordApproval': hasLandlordApproval,
     };
   }
 }

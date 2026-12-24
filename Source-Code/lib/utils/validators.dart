@@ -37,4 +37,29 @@ abstract final class Validators {
     }
     return null;
   }
+
+  static String? age(String? value, {int minAge = 18, int maxAge = 100}) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Age is required.';
+    }
+    final parsed = int.tryParse(value.trim());
+    if (parsed == null) {
+      return 'Enter a valid number.';
+    }
+    if (parsed < minAge || parsed > maxAge) {
+      return 'Applicant must be between $minAge and $maxAge years old.';
+    }
+    return null;
+  }
+
+  static String? phone(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Phone number is required.';
+    }
+    final digits = value.replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 7 || digits.length > 15) {
+      return 'Enter a valid phone number.';
+    }
+    return null;
+  }
 }
