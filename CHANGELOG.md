@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [87d4cd8] - 2026-12-26 09:52:09 IST
+
+- **Progression**: `0b991fb` --> `c73ebb7` --> `87d4cd8`
+- **Old Commit Hash**: `c73ebb7`
+- **New Commit Hash**: `87d4cd8`
+- **Timestamp (IST)**: `2026-12-26 09:52:09 IST`
+- **Commit Message**: `feat(release): polish UI, wire shelters route, and update web manifest`
+
+### Progression Summary
+Updated web/manifest.json with FurryFriends Adopt branding, description, and warm color scheme (#FAF7F4 / #E06D44).
+Wrapped SheltersScreen in a Scaffold/AppBar, wired AppRoutes.shelters in main.dart, and linked Partner Shelters from ProfileScreen.
+Added Image.network fallback rendering in PetCard, duplicate-application awareness in PetDetailScreen, and overflow-safe headers in HomeScreen.
+Verified with flutter pub get, flutter analyze (0 issues), flutter test (8/8 passing), flutter build web --release, and flutter build apk --release (50.1 MB).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__22-09-51.log (577 bytes) remains the latest keylogger file on disk from the earlier Flutter PATH setup.
+No new keylogger entries were recorded during Prompt 10 finalization and release builds.
+All 7 modified files in Source-Code/ were verified alongside clean release builds for both Android APK and Chrome Web.
+
+---
+
 ## [0b991fb] - 2026-12-24 23:43:59 IST
 
 - **Progression**: `4b681a0` --> `d01f35f` --> `0b991fb`
