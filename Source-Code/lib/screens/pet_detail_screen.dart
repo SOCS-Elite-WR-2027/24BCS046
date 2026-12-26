@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import '../constants/app_routes.dart';
 import '../constants/app_spacing.dart';
 import '../models/pet_model.dart';
+import '../providers/adoption_provider.dart';
 import '../providers/pet_provider.dart';
 import '../repositories/adoption_repository.dart';
 import '../widgets/app_button.dart';
@@ -53,6 +54,11 @@ class _PetDetailScreenState extends State<PetDetailScreen> {
   Widget build(BuildContext context) {
     final pet = widget.pet;
     final provider = context.watch<PetProvider>();
+    final alreadyApplied = _hasApplied ||
+        context
+            .watch<AdoptionProvider>()
+            .applications
+            .any((app) => app.petId == pet.id);
     final isFavorite = provider.isFavorite(pet.id);
     final textTheme = Theme.of(context).textTheme;
 
@@ -199,11 +205,12 @@ class _PetDetailScreenState extends State<PetDetailScreen> {
                   runSpacing: AppSpacing.sm,
                   children: [
                     AppButton(
-                      label: _hasApplied ? 'Application Submitted' : 'Adopt Now',
-                      icon: _hasApplied
+                      label:
+                          alreadyApplied ? 'Application Submitted' : 'Adopt Now',
+                      icon: alreadyApplied
                           ? Icons.check_circle_outline
                           : Icons.pets,
-                      onPressed: _hasApplied ? null : _openAdoptForm,
+                      onPressed: alreadyApplied ? null : _openAdoptForm,
                     ),
                     AppButton(
                       label: isFavorite

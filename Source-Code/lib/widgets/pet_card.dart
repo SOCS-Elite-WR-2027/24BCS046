@@ -46,14 +46,30 @@ class PetCard extends StatelessWidget {
               color: AppColors.primaryLight,
               child: Stack(
                 children: [
-                  Center(
-                    child: Icon(
-                      _speciesIcon(pet.species),
-                      size: 56,
-                      color: AppColors.primary,
-                      semanticLabel: '${pet.species.name} illustration',
+                  if (pet.imageUrl.isNotEmpty)
+                    Positioned.fill(
+                      child: Image.network(
+                        pet.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Center(
+                          child: Icon(
+                            _speciesIcon(pet.species),
+                            size: 56,
+                            color: AppColors.primary,
+                            semanticLabel: '${pet.species.name} illustration',
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    Center(
+                      child: Icon(
+                        _speciesIcon(pet.species),
+                        size: 56,
+                        color: AppColors.primary,
+                        semanticLabel: '${pet.species.name} illustration',
+                      ),
                     ),
-                  ),
                   Positioned(
                     top: AppSpacing.xs,
                     left: AppSpacing.xs,

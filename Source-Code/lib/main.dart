@@ -22,6 +22,7 @@ import 'screens/onboarding_screen.dart';
 import 'screens/pet_detail_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/shelter_management_screen.dart';
+import 'screens/shelters_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/service_locator.dart';
 
@@ -161,6 +162,11 @@ class FurryFriendsApp extends StatelessWidget {
             case AppRoutes.editProfile:
               return MaterialPageRoute<void>(
                 builder: (_) => const EditProfileScreen(),
+                settings: settings,
+              );
+            case AppRoutes.shelters:
+              return MaterialPageRoute<void>(
+                builder: (_) => const SheltersScreen(),
                 settings: settings,
               );
             case AppRoutes.shelterManagement:

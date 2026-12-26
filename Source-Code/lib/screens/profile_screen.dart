@@ -160,6 +160,23 @@ class ProfileScreen extends StatelessWidget {
                     const Divider(height: 1),
                     ListTile(
                       leading: const Icon(
+                        Icons.location_city_outlined,
+                        color: AppColors.secondary,
+                      ),
+                      title: const Text('Partner Shelters'),
+                      subtitle: const Text('Browse verified rescue centers'),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.textMuted,
+                      ),
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.shelters,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(
                         Icons.home_work_outlined,
                         color: AppColors.secondary,
                       ),
